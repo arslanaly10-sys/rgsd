@@ -37,6 +37,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ table: string }
   const byKey = key.length >= 24 && auth.length === key.length && timingSafeEqual(Buffer.from(auth), Buffer.from(key));
   const s = byKey ? null : await getSession();
   if (!byKey && !s) return NextResponse.json({ error: "Sign in, or send the warehouse key." }, { status: 401 });
+  if (s && !s.isStaff && s.trustLevel < 3) return NextResponse.json({ error: "The warehouse feed opens at trust level 3 (Integrated)." }, { status: 403 });
   const run = (db: Db) => rows<Record<string, unknown>>(db, sql, [days]);
   const data = byKey ? await withSystem(run) : await withUser(s!, run);
   if (u.searchParams.get("format") === "json") return NextResponse.json({ table, rows: data });

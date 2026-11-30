@@ -25,8 +25,8 @@ export async function CommandCentre({ s, days, site }: { s: Session; days: numbe
         sub={d.site ? d.site.name : s.isStaff ? "Every site, every service line: money, programme, safety and quality in one view." : `${s.companyName}: your portfolio with RGS, live.`}
         actions={<div className="flex flex-wrap gap-2">
           <Link href={`${base}/command/daily${site ? `?site=${site}` : ""}`} className="rounded-lg border border-line bg-panel px-3 py-1.5 text-sm font-semibold">Daily report</Link>
-          <Link href={`${base}/command/schedules`} className="rounded-lg border border-line bg-panel px-3 py-1.5 text-sm font-semibold">Scheduled reports</Link>
-          <a href={`/api/warehouse/metrics_daily?days=${days}`} className="rounded-lg border border-line bg-panel px-3 py-1.5 text-sm font-semibold">Export for Power BI</a>
+          {s.trustLevel >= 2 && <Link href={`${base}/command/schedules`} className="rounded-lg border border-line bg-panel px-3 py-1.5 text-sm font-semibold">Scheduled reports</Link>}
+          {s.trustLevel >= 3 && <a href={`/api/warehouse/metrics_daily?days=${days}`} className="rounded-lg border border-line bg-panel px-3 py-1.5 text-sm font-semibold">Export for Power BI</a>}
         </div>} />
 
       {/* Filters: one row, above every chart. */}

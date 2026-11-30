@@ -11,11 +11,11 @@ import { one, rows, withSystem, withUser } from "./db";
 export const PROBE_TABLES = [
   "projects", "project_areas", "project_photos", "signoffs", "variations", "instructions", "findings", "controlled_documents", "document_revisions", "warranties",
   "scaffolds", "inspections", "sites", "requests", "quotes", "invoices", "payment_claims", "payments", "credit_notes", "tickets", "ticket_messages",
-  "workers", "certifications", "rate_items", "agent_runs", "approval_requests", "notifications", "invites", "outbound_messages", "login_events", "auth_otps", "auth_factors", "personal_agents", "agent_inbox", "agent_jobs", "agent_handoffs", "approval_limits", "edge_nodes", "field_events", "edge_node_keys",
+  "workers", "certifications", "rate_items", "agent_runs", "approval_requests", "notifications", "invites", "outbound_messages", "login_events", "auth_otps", "auth_factors", "personal_agents", "agent_inbox", "agent_jobs", "agent_handoffs", "approval_limits", "edge_nodes", "field_events", "edge_node_keys", "metrics_daily", "report_schedules", "trust_events", "connectors", "connector_runs", "crm_opportunities", "crm_activities",
 ] as const;
 
 // Tables that hold RGS-internal data a client must never read at all.
-const STAFF_ONLY = new Set(["workers", "certifications", "rate_items", "agent_runs", "approval_limits"]);
+const STAFF_ONLY = new Set(["workers", "certifications", "rate_items", "agent_runs", "approval_limits", "connector_runs", "crm_opportunities", "crm_activities"]);
 // Tables nobody reads through the app's user role.
 const NOBODY = new Set(["auth_otps", "auth_factors", "edge_node_keys"]);
 // Tables where each person only sees their own rows unless admin.

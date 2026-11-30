@@ -13,6 +13,7 @@ import { seedGallery } from "./seed-gallery";
 import { seedAgents } from "./seed-agents";
 import { seedEdge } from "./seed-edge";
 import { seedMetrics } from "./seed-metrics";
+import { seedTenancy } from "./seed-tenancy";
 
 loadEnv();
 
@@ -525,6 +526,8 @@ export async function seed(client: Client): Promise<Record<string, string>> {
   await seedEdge({ db, org });
   // ── Command centre: 180 days of sample daily metrics and report schedules ──
   await seedMetrics({ db, org });
+  // ── Trust ladder, connectors and CRM pipeline ──
+  await seedTenancy({ db, org });
 
   // Clear audit noise from seeding.
   await db.query("delete from audit_log");

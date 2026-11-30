@@ -100,7 +100,11 @@
     "teamAgents": "Everyone's agents",
     "journeys": "Request journeys",
     "edge": "Restricted sites · ledger",
-    "command": "Command centre"
+    "command": "Command centre",
+    "trust": "Our link with RGS",
+    "clients": "Clients & trust",
+    "crm": "Pipeline (CRM)",
+    "integrations": "Integrations"
   },
   "kpi": {
     "activeSites": "Active sites",

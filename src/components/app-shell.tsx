@@ -35,6 +35,8 @@ export async function AppShell({ session, area, badges = {}, children }: { sessi
             { href: "/ops/handover", label: n("handover"), icon: "check" },
           ] },
           { label: n("customer"), items: [
+            { href: "/ops/clients", label: n("clients"), icon: "people" },
+            { href: "/ops/crm", label: n("crm"), icon: "money" },
             { href: "/ops/requests", label: n("requests"), icon: "inbox", badge: badges.requests },
             { href: "/ops/triage", label: n("triage"), icon: "menu" },
             { href: "/ops/journeys", label: n("journeys"), icon: "spark" },
@@ -73,6 +75,7 @@ export async function AppShell({ session, area, badges = {}, children }: { sessi
           ] },
           { label: n("control"), items: [
             { href: "/ops/approvals", label: n("approvals"), icon: "check", badge: badges.approvals },
+            { href: "/ops/integrations", label: n("integrations"), icon: "menu" },
             { href: "/ops/agents", label: n("agents"), icon: "spark" },
             ...(["admin", "ops_manager"].includes(session.role) ? [{ href: "/ops/agents/team", label: n("teamAgents"), icon: "people" } as NavItem] : []),
             { href: "/field", label: n("field"), icon: "phone" },
@@ -94,6 +97,7 @@ export async function AppShell({ session, area, badges = {}, children }: { sessi
             { href: "/client/agent", label: n("myAgent"), icon: "spark", badge: badges.agent },
             { href: "/client", label: n("overview"), icon: "home" },
             { href: "/client/command", label: n("command"), icon: "spark" },
+            { href: "/client/trust", label: n("trust"), icon: "check" },
             { href: "/client/projects", label: n("projects"), icon: "clipboard" },
             { href: "/client/map", label: n("map"), icon: "pin" },
             { href: "/client/reports", label: n("reports"), icon: "doc" },
@@ -114,7 +118,7 @@ export async function AppShell({ session, area, badges = {}, children }: { sessi
           { label: n("quality"), items: [
             { href: "/client/inspections", label: n("itp"), icon: "clipboard" },
             { href: "/client/scaffolds", label: n("scaffoldTags"), icon: "scaffold" },
-            { href: "/client/edge", label: n("edge"), icon: "pin" },
+            ...(session.trustLevel >= 3 ? [{ href: "/client/edge", label: n("edge"), icon: "pin" } as NavItem] : []),
             { href: "/client/findings", label: n("findings"), icon: "inbox" },
             { href: "/client/corrective", label: n("corrective"), icon: "check", badge: badges.closeouts },
             { href: "/client/checklists", label: n("checklists"), icon: "doc" },
