@@ -90,7 +90,7 @@ const check = (ok, label) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${label}`); 
   // 5. Map: pins per city; clicking Makkah lists its project
   await ops.goto(B + '/ops/map');
   for (const city of ['Jeddah', 'Makkah', 'Rabigh', 'Jubail', 'Riyadh', 'Khobar']) check((await ops.locator(`[data-pin="${city}"]`).count()) === 1, `map pin ${city}`);
-  await ops.locator('[data-pin="Makkah"] circle').nth(1).click();
+  await ops.locator('[data-pin="Makkah"] path').first().click();
   await ops.waitForURL(/city=Makkah/);
   check((await ops.locator('[data-map-project]').count()) === 1 && (await ops.locator('[data-map-project="PRJ-26-006"]').count()) === 1, 'Makkah lists Al Aziziyah Hotel Towers');
   await ops.screenshot({ path: `${OUT}/projects-map.png`, fullPage: false });
