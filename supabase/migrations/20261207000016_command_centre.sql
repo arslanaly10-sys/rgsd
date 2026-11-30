@@ -51,3 +51,5 @@ create policy client_read on metrics_daily for select to authenticated using (or
 create policy staff_all on report_schedules for all to authenticated using (org_id = app.org() and app.is_staff()) with check (org_id = app.org() and app.is_staff());
 create policy client_own on report_schedules for all to authenticated using (org_id = app.org() and client_company_id = app.client_company()) with check (org_id = app.org() and client_company_id = app.client_company() and owner_id = app.uid());
 create trigger audit_report_schedules after insert or update or delete on report_schedules for each row execute function app.audit();
+-- The nightly refresh writes today's facts as the system role; users only read them.
+do $$ begin if exists (select 1 from pg_roles where rolname = 'rgs_app') then grant select, insert, update, delete on public.metrics_daily to rgs_app; end if; end $$;

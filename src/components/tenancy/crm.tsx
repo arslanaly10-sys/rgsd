@@ -102,7 +102,7 @@ export async function ConnectorsPage({ s, run, msg }: { s: Session; run?: string
         return (
           <Card key={cat} title={label}>
             <div className="grid gap-3 lg:grid-cols-2">
-              {list.map((c) => (
+              {list.map((c) => ({ ...c, mapping: c.mapping?.length ? c.mapping : CONNECTORS[c.kind]?.mapping ?? [] })).map((c) => (
                 <div key={c.id} className="rounded-xl border border-line p-3 text-sm" data-connector={c.kind} data-client={c.client ?? "RGS"}>
                   <div className="flex items-start justify-between gap-2">
                     <div><p className="font-semibold">{c.name}</p><p className="text-xs text-muted">{c.client ? `For ${c.client}` : "RGS's own system"} · {c.direction} · {CONNECTORS[c.kind]?.protocol}</p></div>

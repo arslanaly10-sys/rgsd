@@ -26,13 +26,24 @@ const ACTS: { title: string; minutes: string; steps: Step[] }[] = [
     { who: "Mohammad Aslam · Foreman", path: "/field/report", click: "Pick IN-K1, type or speak: 'آج IN-K1 پر 40 meter کلیڈنگ مکمل' → Send.", say: "Crews report in Urdu, Hindi, Arabic, Malayalam, Tagalog or Bengali; it becomes a progress entry." },
     { who: "Imran Qureshi · Operations", path: "/ops/map", click: "Projects map → Makkah / Jeddah / Jubail.", say: "One view of every site across the Kingdom." },
   ] },
+  { title: "5 · Aramco restricted site: no cameras", minutes: "4 min", steps: [
+    { who: "Arjun Nair · Scaffold inspector (phone)", path: "/field/restricted", click: "Site KRN. Camera-off badge. 'Tags in range' → UHF on KRN-0003. Fail TOE → YELLOW, write the restriction, confirm, Sign.", say: "Cameras are banned here, so tags are read by UHF RFID, NFC tap or a laser scanner. Every read and inspection is signed by the site's edge node and chained." },
+    { who: "Nasser Al-Qahtani · HSE", path: "/ops/edge", click: "KRN → Start muster (Gas alarm) → Muster point reads → one person unaccounted → Found → Clear.", say: "BLE badges at the zone gates know who is inside; the muster roll shows who hasn't reached the muster point." },
+    { who: "Mohammed Al-Dossary · Aramco PM", path: "/client/edge", click: "Verify every record.", say: "Aramco checks the whole chain itself: change, delete or reorder one record and verification fails." },
+  ] },
+  { title: "6 · Command centre and trust", minutes: "4 min", steps: [
+    { who: "Fahad Al-Rashid · GM", path: "/ops/command", click: "KPIs, cash and programme curves (hover), heatmap → click KRN → its project → back. Programme forecast: projects at risk.", say: "Money, programme, safety and quality in one view, with forecasts that say how they were worked out." },
+    { who: "Waleed Al-Shammari · Aramco executive", path: "/client/command", click: "Same screen, Aramco only. Then 'Our link with RGS'.", say: "Clients get the same command centre for their own portfolio, and see where they are on the trust ladder." },
+    { who: "Fahad (GM)", path: "/ops/clients", click: "Aramco (level 4) → evidence and history. Qiddiya → try level 3 → refused: no DSA, no SSO.", say: "Clients are connected step by step: portal, then shared work, then SSO and ERP, then agent-to-agent. Each step needs evidence." },
+    { who: "Khalid Al-Mutairi · Admin", path: "/ops/integrations", click: "SAP Ariba → Run sync → log: invoices without a PO held back with the reason.", say: "Connectors for Ariba, SAP, Oracle, Salesforce, Entra ID and Power BI: real mappings and checks, sandbox transport until credentials are issued." },
+  ] },
 ];
 
 export default async function DemoScript() {
   await requireSession();
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
-      <h1 className="text-3xl font-semibold">Demo script · 15 minutes</h1>
+      <h1 className="text-3xl font-semibold">Demo script · 25 minutes</h1>
       <p className="mt-2 text-sm text-muted">Sign in as each person from the login page (people are grouped by story; ★ marks where to start). Open the key pages 10 minutes before the meeting so they're warm. All data is sample data; images are RGS photos used as illustrations.</p>
       <ol className="mt-6 grid gap-6">
         {ACTS.map((a) => (

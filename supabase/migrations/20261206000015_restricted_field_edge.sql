@@ -91,3 +91,6 @@ create policy client_read on edge_nodes for select to authenticated using (org_i
 create policy staff_read on field_events for select to authenticated using (org_id = app.org() and app.is_staff());
 create policy client_read on field_events for select to authenticated using (org_id = app.org() and client_company_id = app.client_company());
 create trigger audit_edge_nodes after insert or update or delete on edge_nodes for each row execute function app.audit();
+-- Hosted deployments connect as a dedicated login role for system work (withSystem). It needs the virtual nodes' keys;
+-- the authenticated role (used for every user request) still has no access to them.
+do $$ begin if exists (select 1 from pg_roles where rolname = 'rgs_app') then grant select, insert, update, delete on public.edge_node_keys to rgs_app; end if; end $$;

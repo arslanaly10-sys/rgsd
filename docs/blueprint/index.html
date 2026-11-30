@@ -1,0 +1,318 @@
+<title>OneSite Restricted-Site Blueprint</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a principal engineer's blueprint for a technical buyer
+   IDEA an engineering drawing set: lanes, numbered stations, a title block
+   PICTURE system context: field → edge → KSA cloud → client systems, drawn as four lanes
+   COLOUR white ground, ink #141922, RGS orange #f9441a leads, teal #0d7680 for the client side
+   TYPE IBM Plex Sans 700 + IBM Plex Sans, Plex Mono only for hashes and protocols
+   LAYOUT title and conclusion across the top, the four-lane diagram full width beneath; phone stacks lanes */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10141b);--ink:light-dark(#141922,#e9edf2);--muted:light-dark(#5b6675,#9aa6b4);--line:light-dark(#e1e5ea,#2a313c);--panel:light-dark(#f6f7f9,#171c24);--brand:light-dark(#e0360f,#ff6a45);--brand-bg:light-dark(#fff1ec,#2a1712);--teal:light-dark(#0d7680,#3fb6c0);--teal-bg:light-dark(#e8f5f6,#11262a);--ok:light-dark(#15803d,#4ade80);--warn:light-dark(#a16207,#facc15)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;font-weight:700;max-width:18ch}
+h2{font-size:26px;line-height:1.2;letter-spacing:-.01em;margin:0 0 10px;font-weight:700;max-width:34ch}
+h3{font-size:17px;margin:0 0 4px}
+p{margin:0 0 12px;max-width:72ch}
+.lede{font-size:19px;max-width:66ch}
+.meta{color:var(--muted);font-size:14px}
+code,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.top{display:grid;gap:28px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:end}
+.block{border:1px solid var(--ink);font-size:13px}
+.block div{display:grid;grid-template-columns:8.5em 1fr;border-top:1px solid var(--line);padding:6px 10px}
+.block div:first-child{border-top:0}
+.block b{font-weight:600}
+.lanes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:28px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.lane{padding:16px;border-left:1px solid var(--line);position:relative;display:flex;flex-direction:column;gap:10px}
+.lane:first-child{border-left:0}
+.lane.field{background:var(--panel)}.lane.edge{background:var(--brand-bg)}.lane.client{background:var(--teal-bg)}
+.lane h3{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.lane h3 small{font-weight:500;color:var(--muted);font-size:12px}
+.node{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:14px;line-height:1.4}
+.node b{display:block;font-size:14px}
+.node span{color:var(--muted);font-size:13px}
+.edge .node.key{border-color:var(--brand);box-shadow:inset 3px 0 0 var(--brand)}
+.client .node{border-color:color-mix(in srgb,var(--teal) 35%,var(--line))}
+.lane:not(:last-child)::after{content:"";position:absolute;right:-9px;top:50%;width:16px;height:16px;background:var(--bg);border-top:2px solid var(--brand);border-right:2px solid var(--brand);transform:translateY(-50%) rotate(45deg);z-index:1}
+.flowcap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));font-size:13px;color:var(--muted);margin-top:8px}
+.flowcap span{padding:0 16px}
+section{border-top:1px solid var(--line)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-top:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted);border-top:0;font-size:13px}
+.tag{display:inline-block;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:600;white-space:nowrap}
+.t-ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.t-sim{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.t-next{background:var(--panel);color:var(--muted)}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;counter-reset:s;margin:18px 0}
+.step{border:1px solid var(--line);border-radius:10px;padding:10px;font-size:14px;line-height:1.4;counter-increment:s;position:relative}
+.step::before{content:counter(s);display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--brand);color:#fff;font-size:12px;font-weight:700;margin-bottom:6px}
+.step span{display:block;color:var(--muted);font-size:13px}
+.chain{display:flex;gap:0;align-items:stretch;margin:16px 0;overflow-x:auto;padding-bottom:4px}
+.rec{flex:0 0 170px;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px;background:var(--panel)}
+.rec b{font-size:14px}
+.rec .mono{display:block;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.rec.bad{border-color:var(--brand);background:var(--brand-bg)}
+.link{flex:0 0 28px;display:grid;place-items:center;color:var(--brand);font-weight:700}
+.ladder{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end;margin-top:14px}
+.rung{border:1px solid var(--line);border-radius:12px;padding:14px;font-size:14px;line-height:1.45}
+.rung:nth-child(1){min-height:200px}.rung:nth-child(2){min-height:240px}.rung:nth-child(3){min-height:280px;border-color:var(--teal)}.rung:nth-child(4){min-height:320px;border-color:var(--brand);background:var(--brand-bg)}
+.rung ul{padding-left:18px;margin:6px 0 0}
+.rung h3 span{color:var(--muted);font-weight:500}
+.road{display:grid;gap:8px;margin-top:16px}
+.row{display:grid;grid-template-columns:13em minmax(0,1fr);gap:12px;align-items:center;font-size:14px}
+.track{position:relative;height:30px;background:var(--panel);border-radius:6px}
+.bar{position:absolute;top:0;bottom:0;border-radius:6px;background:var(--brand);color:#fff;font-size:12px;font-weight:600;display:flex;align-items:center;padding:0 8px;white-space:nowrap;overflow:hidden}
+.bar.t{background:var(--teal)}
+.weeks{display:grid;grid-template-columns:13em minmax(0,1fr);gap:12px;font-size:12px;color:var(--muted)}
+.weeks div:last-child{display:flex;justify-content:space-between}
+ul.plain{padding-left:18px;margin:0}
+ul.plain li{margin-bottom:6px}
+.note{font-size:14px;color:var(--muted)}
+footer{font-size:13px;color:var(--muted)}
+@media(max-width:900px){.top,.two{grid-template-columns:minmax(0,1fr)}.lanes{grid-template-columns:repeat(2,minmax(0,1fr))}.lane:nth-child(3){border-left:0}.lane:nth-child(n+3){border-top:1px solid var(--line)}.lane::after{display:none}.flowcap{display:none}.steps{grid-template-columns:repeat(3,minmax(0,1fr))}.ladder{grid-template-columns:repeat(2,minmax(0,1fr))}.rung{min-height:0!important}}
+@media(max-width:600px){.lanes{grid-template-columns:minmax(0,1fr)}.lane{border-left:0;border-top:1px solid var(--line)}.lane:first-child{border-top:0}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.ladder{grid-template-columns:minmax(0,1fr)}.row,.weeks{grid-template-columns:minmax(0,1fr)}.weeks div:first-child{display:none}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-top:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--muted);font-weight:600;flex:0 0 40%}}
+</style>
+
+<header class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <p class="meta">RGS OneSite · architecture blueprint · draft for discussion, 30 Nov 2026</p>
+      <h1>A field platform for sites where cameras are banned</h1>
+      <p class="lede">RGS should buy a platform, not a portal: tagged scaffolds read by RFID, NFC and BLE, signed on an on-site edge node, verified in a KSA cloud, and connected to each client as far as trust allows. The working build already does this end to end with simulated readers; the pilot replaces the simulation with certified hardware at one Aramco restricted site.</p>
+    </div>
+    <div class="block" aria-label="Title block">
+      <div><b>System</b><span>OneSite: client portal, field capture, edge, command centre</span></div>
+      <div><b>First tenant</b><span>Resa Gulf Scaffolding (RGS)</span></div>
+      <div><b>Lead client</b><span>Saudi Aramco offshore and marine (sample data)</span></div>
+      <div><b>Stack</b><span>Next.js, Python FastAPI, PostgreSQL, Claude Agent SDK</span></div>
+      <div><b>Hosting</b><span>KSA region for production; edge nodes on site</span></div>
+    </div>
+  </div>
+
+  <div class="lanes" role="img" aria-label="System context: field devices send reads to the edge node, which signs and syncs to the KSA cloud, which connects to client systems">
+    <div class="lane field">
+      <h3>Field <small>no camera</small></h3>
+      <div class="node"><b>Scaffold tag</b><span>UHF RFID on-metal inlay (EPC) + NFC sticker in the tag holder + printed barcode</span></div>
+      <div class="node"><b>Inspector handheld</b><span>ATEX/IECEx device, UHF sled as keyboard wedge, Web NFC, laser scanner</span></div>
+      <div class="node"><b>Worker badge</b><span>BLE beacon + NFC; zone-gate and muster-point gateways</span></div>
+    </div>
+    <div class="lane edge">
+      <h3>Site edge <small>works offline</small></h3>
+      <div class="node key"><b>Edge node</b><span>FastAPI + SQLite (WAL). Signs each record with an ed25519 key held in its TPM; hash-chains it</span></div>
+      <div class="node"><b>Local rules</b><span>Same tag rules as the cloud, so the inspector hears "yellow needs a restriction" at the scaffold</span></div>
+      <div class="node"><b>Store and forward</b><span>Days offline on VSAT or LTE; sends in order when the link returns</span></div>
+    </div>
+    <div class="lane">
+      <h3>OneSite cloud <small>KSA region</small></h3>
+      <div class="node"><b>Ingest</b><span>Re-verifies every signature and link; refuses replayed, reordered or forged records</span></div>
+      <div class="node"><b>Operations core</b><span>Postgres with row-level security per client; projects, inspections, claims, documents</span></div>
+      <div class="node"><b>Agents and analytics</b><span>A personal agent per person; command centre; daily facts for the warehouse</span></div>
+    </div>
+    <div class="lane client">
+      <h3>Client systems <small>by trust level</small></h3>
+      <div class="node"><b>Identity</b><span>Entra ID or Okta over SAML / OIDC; SCIM for joiners and leavers</span></div>
+      <div class="node"><b>Procurement and ERP</b><span>SAP Ariba PO-flip invoices, SAP S/4HANA, Oracle Fusion / iSupplier</span></div>
+      <div class="node"><b>Analytics</b><span>Power BI on a star-schema feed; scheduled reports</span></div>
+    </div>
+  </div>
+  <div class="flowcap" aria-hidden="true"><span>reads over Bluetooth / site Wi-Fi</span><span>signed batches over VSAT / LTE</span><span>APIs, cXML, OData, SCIM</span><span></span></div>
+</div></header>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>What is working today, and what is simulated</h2>
+    <p>Everything below runs in the current build and is covered by end-to-end tests. Where hardware or a client's credentials are needed, the boundary is simulated with the same interfaces the real thing uses, so the pilot swaps the simulation out rather than rewriting.</p>
+    <p class="note">Live demo: rgs-onesite.vercel.app (sample data only). Edge service: <code>services/edge</code> in the repository.</p>
+  </div>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Capability</th><th>Status</th><th>What is simulated</th></tr></thead>
+    <tbody>
+      <tr><td data-l="Capability">Camera-free inspection (UHF, NFC, laser, typed)</td><td data-l="Status"><span class="tag t-ok">working</span></td><td data-l="Simulated">Reader input via an on-screen "tags in range" list</td></tr>
+      <tr><td data-l="Capability">Signed, hash-chained ledger; client re-verification</td><td data-l="Status"><span class="tag t-ok">working</span></td><td data-l="Simulated">Key in software, not yet a TPM</td></tr>
+      <tr><td data-l="Capability">Python edge node, offline sync, forgery refused</td><td data-l="Status"><span class="tag t-ok">working</span></td><td data-l="Simulated">Runs on a laptop, not ATEX hardware</td></tr>
+      <tr><td data-l="Capability">BLE presence and muster roll</td><td data-l="Status"><span class="tag t-ok">working</span></td><td data-l="Simulated">Gateway reads seeded and button-driven</td></tr>
+      <tr><td data-l="Capability">Command centre, forecasts, daily reports, Power BI feed</td><td data-l="Status"><span class="tag t-ok">working</span></td><td data-l="Simulated">History before today is sample data</td></tr>
+      <tr><td data-l="Capability">Trust ladder, onboarding, CRM</td><td data-l="Status"><span class="tag t-ok">working</span></td><td data-l="Simulated">Nothing</td></tr>
+      <tr><td data-l="Capability">ERP, Ariba, CRM, SSO connectors</td><td data-l="Status"><span class="tag t-sim">mapped, sandbox</span></td><td data-l="Simulated">Transport and handshake; mapping and validation are real</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>In a restricted area the tag is read by radio, never by a camera</h2>
+  <p>Hazardous and security-restricted zones forbid phone cameras, so QR scanning is out. Each scaffold carries three identifiers so there is always a fallback, and every read records which reader produced it.</p>
+  <div class="two">
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Reader</th><th>Range</th><th>Used for</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td data-l="Reader">UHF RFID (EPC Gen2)</td><td data-l="Range">1–3 m</td><td data-l="Used for">Inspection rounds, gate portals</td><td data-l="Notes">On-metal, high-temperature inlays read through paint and lagging; reader types into the app as a keyboard</td></tr>
+        <tr><td data-l="Reader">NFC (ISO 14443)</td><td data-l="Range">touch</td><td data-l="Used for">Tag holder, badge tap to sign</td><td data-l="Notes">Proves presence at the scaffold; Web NFC on Android Chrome or a sled</td></tr>
+        <tr><td data-l="Reader">BLE beacon</td><td data-l="Range">5–30 m</td><td data-l="Used for">Zone presence, mustering</td><td data-l="Notes">Presence only, never identity proof for signing</td></tr>
+        <tr><td data-l="Reader">Laser barcode</td><td data-l="Range">0.3–1 m</td><td data-l="Used for">Fallback on damaged tags</td><td data-l="Notes">Laser, not imager, where imagers count as cameras</td></tr>
+      </tbody>
+    </table></div>
+    <div>
+      <h3>Hardware to qualify in the pilot</h3>
+      <ul class="plain">
+        <li>Zone 1 / Zone 2 certified handheld (ATEX and IECEx), with a UHF sled or built-in UHF reader. Candidates from the established intrinsically safe vendors; RGS chooses after a site trial.</li>
+        <li>On-metal UHF tags rated for hot lines (insulation work) and salt spray (offshore, jetty).</li>
+        <li>Edge box with TPM 2.0, rated for its location (site office or Zone 2), with LTE and a VSAT uplink.</li>
+        <li>BLE gateways at zone gates and muster points; badges issued with the site ID card.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="steps" aria-label="Inspection sequence">
+    <div class="step">Trigger the UHF reader at the scaffold<span>EPC 30340… arrives as keystrokes</span></div>
+    <div class="step">Edge resolves the tag and signs the read<span>record #23, chained to #22</span></div>
+    <div class="step">Inspector walks the 13-point checklist<span>suggested tag computed live</span></div>
+    <div class="step">Taps badge, confirms competence, signs<span>no photo fields exist</span></div>
+    <div class="step">Edge queues; syncs when the link is up<span>cloud re-verifies chain and key</span></div>
+    <div class="step">Tag, register and client portal update<span>Aramco can re-verify the chain</span></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>Every field record is signed and chained, so nobody can quietly change one</h2>
+    <p>Each record's SHA-256 hash covers its content and the previous record's hash, and the edge node signs that hash with its ed25519 key. Change, delete or reorder any record and every hash after it stops matching; recompute the hashes and the signatures fail, because the key never leaves the node.</p>
+    <p>The cloud refuses a batch that breaks the chain and keeps what it already has; the edge never "fixes" history. The database refuses updates and deletes on the ledger table. The client can press "Verify every record" in their own portal, and a nightly head hash can be countersigned by a timestamp authority (RFC 3161) if Aramco wants third-party proof.</p>
+    <p class="note">Python and TypeScript implement the same canonical form; a cross-language test signs in Python and verifies in TypeScript.</p>
+  </div>
+  <div>
+    <div class="chain" aria-label="Hash chain example">
+      <div class="rec"><b>#21 Zone exit</b><span class="mono">prev ccee5194</span><span class="mono">hash 8052bd28</span><span class="mono">sig ✓</span></div>
+      <div class="link">→</div>
+      <div class="rec"><b>#22 Tag read</b><span class="mono">prev 8052bd28</span><span class="mono">hash 67850600</span><span class="mono">sig ✓</span></div>
+      <div class="link">→</div>
+      <div class="rec"><b>#23 Inspection</b><span class="mono">prev 67850600</span><span class="mono">hash 0e2adc90</span><span class="mono">sig ✓</span></div>
+      <div class="link">→</div>
+      <div class="rec bad"><b>#24 Forged</b><span class="mono">prev 0e2adc90</span><span class="mono">hash 4f1c…</span><span class="mono">sig ✗ refused (409)</span></div>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>Threat</th><th>Control</th></tr></thead>
+      <tbody>
+        <tr><td>Edited inspection result</td><td>Hash no longer matches content</td></tr>
+        <tr><td>Deleted or reordered record</td><td>Sequence gap or broken link</td></tr>
+        <tr><td>Rogue or cloned device</td><td>Signature fails; node can be revoked</td></tr>
+        <tr><td>Replay of an old batch</td><td>Same hash: counted as duplicate, not stored twice</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Clients are interlinked step by step as trust is earned</h2>
+  <p>Every client sits on a four-rung ladder. A rung decides what is shared and what is connected. Moving up needs evidence the platform computes (delivered work, payment behaviour, portal use, findings closed on time, a signed data-sharing agreement, SSO, tenure) and a written reason from the GM; moving down is always allowed and switches the higher interlinks off.</p>
+  <div class="ladder">
+    <div class="rung"><h3>1 · Pilot <span>portal only</span></h3><ul><li>Requests and quotes</li><li>Project progress, read-only</li><li>Documents shared by RGS</li></ul></div>
+    <div class="rung"><h3>2 · Project partner <span>work together</span></h3><ul><li>Inspections and tag status</li><li>Sign-offs, findings, claims</li><li>Personal agents for client staff</li><li>Scheduled reports</li></ul></div>
+    <div class="rung"><h3>3 · Integrated <span>systems connected</span></h3><ul><li>SSO (SAML / OIDC), SCIM</li><li>Field ledger and verification</li><li>Ariba / iSupplier and ERP sync</li><li>Power BI warehouse feed</li></ul></div>
+    <div class="rung"><h3>4 · Strategic <span>embedded</span></h3><ul><li>Agent-to-agent approvals within agreed limits</li><li>Shared turnaround planning</li><li>Co-branded portal</li><li>Client devices on RGS edge nodes</li></ul></div>
+  </div>
+  <p class="note" style="margin-top:12px">Sample data today: Aramco at 4, Sadara at 3, three clients at 2, two pilots at 1. A won opportunity in the CRM opens the onboarding wizard prefilled.</p>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>One connector framework serves every ERP, procurement network and CRM</h2>
+    <p>OneSite stays the system of record for field work; the client's ERP stays the system of record for money and POs. A connector is configuration, not custom code: a field mapping, validation rules, a direction, and a vault reference for credentials. Every run is logged per record, with the reason a record was held back (for example "no PO number" for Ariba).</p>
+    <ul class="plain">
+      <li>Outbox pattern with idempotency keys, so a retry never creates a second invoice.</li>
+      <li>Dead-letter queue and a human fix-and-retry screen.</li>
+      <li>Credentials only in a vault (Azure Key Vault or HashiCorp Vault); the database stores the secret's name.</li>
+    </ul>
+  </div>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>System</th><th>Protocol</th><th>Carries</th></tr></thead>
+    <tbody>
+      <tr><td data-l="System">SAP Ariba Network</td><td data-l="Protocol"><span class="mono">cXML 1.2</span></td><td data-l="Carries">POs in, PO-flip invoices out, service-entry evidence</td></tr>
+      <tr><td data-l="System">SAP S/4HANA · ECC</td><td data-l="Protocol"><span class="mono">OData · IDoc INVOIC02</span></td><td data-l="Carries">Billing documents, WBS, customer master</td></tr>
+      <tr><td data-l="System">Oracle Fusion · EBS · iSupplier</td><td data-l="Protocol"><span class="mono">REST · ISG · XML</span></td><td data-l="Carries">AR invoices, receipts, PO invoices</td></tr>
+      <tr><td data-l="System">Salesforce · Dynamics · HubSpot</td><td data-l="Protocol"><span class="mono">REST · Dataverse · CRM v3</span></td><td data-l="Carries">Opportunities, accounts (two-way)</td></tr>
+      <tr><td data-l="System">Entra ID · Okta</td><td data-l="Protocol"><span class="mono">SAML · OIDC · SCIM 2.0</span></td><td data-l="Carries">Sign-in, joiners and leavers, role groups</td></tr>
+      <tr><td data-l="System">Power BI · Fabric</td><td data-l="Protocol"><span class="mono">HTTPS star schema</span></td><td data-l="Carries">Daily facts, dimensions, ledger events</td></tr>
+      <tr><td data-l="System">ZATCA (FATOORA)</td><td data-l="Protocol"><span class="mono">e-invoice API</span></td><td data-l="Carries">Clearance and reporting of invoices</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>Postgres is the core; Python does the edge, the integrations and the forecasting</h2>
+    <p>The team already works in Python and SQL, so they own the parts where that matters most. One relational core keeps row-level security, audit and reporting in one place.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Layer</th><th>Choice</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>Web, portal, PWA</td><td>Next.js (TypeScript)</td><td>Server rendering, one codebase for RGS and clients, offline field screens</td></tr>
+        <tr><td>Edge, connectors, analytics</td><td>Python, FastAPI</td><td>Team skills; hardware SDKs; forecasting libraries</td></tr>
+        <tr><td>System of record</td><td>PostgreSQL</td><td>Row-level security per client, constraints, audit triggers</td></tr>
+        <tr><td>Device telemetry</td><td>Partitioned Postgres first; MongoDB only if volume demands</td><td>One query language and one backup story until proven otherwise</td></tr>
+        <tr><td>Agents</td><td>Claude Agent SDK</td><td>Tools tiered by risk; money and external actions need a person</td></tr>
+        <tr><td>Queue and cache</td><td>Redis or Postgres queues</td><td>Retries, schedules, outbox</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div>
+    <h2>Each person has an agent, and the agent is held to that person's limits</h2>
+    <p>Agents read through the same row-level security as their owner, so a client's agent can never see another client. Tools are tiered: reading is automatic, routine drafting is allowed in "routine" mode, and anything that moves money or leaves the company (sending a quote, issuing a credit note) waits for a person whose approval limit covers the amount.</p>
+    <p>At level 4 the client's agent can approve within agreed limits, for example a claim that matches signed measurement sheets. In restricted sites agents work only on synced, cloud-side data; nothing runs on the handhelds, and model calls stay on data cleared for the agreed hosting.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Compliance is designed in and mapped to the controls clients audit against</h2>
+  <p class="note">Mapping for planning; to be confirmed by a qualified assessor before any certification claim.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Framework</th><th>What it asks for</th><th>How OneSite answers</th></tr></thead>
+    <tbody>
+      <tr><td data-l="Framework">Aramco SACS-002 (third-party cybersecurity)</td><td data-l="Asks">MFA, access control, logging, encryption, vulnerability management, incident response</td><td data-l="Answer">TOTP MFA by role, SSO, per-client RLS, audit log on every table, TLS and encrypted storage, CI checks</td></tr>
+      <tr><td data-l="Framework">NCA ECC and CCC</td><td data-l="Asks">Governance, asset and identity management, cloud controls, hosting in KSA</td><td data-l="Answer">KSA region for production, data classification, access reviews (a monthly agent job), backups</td></tr>
+      <tr><td data-l="Framework">PDPL</td><td data-l="Asks">Lawful purpose, minimisation, retention, rights of the data subject</td><td data-l="Answer">Badge and presence data limited to safety purposes, retention per site, export and deletion per worker</td></tr>
+      <tr><td data-l="Framework">ISO 27001 / SOC 2</td><td data-l="Asks">Management system, evidence over time</td><td data-l="Answer">Policies plus the platform's own evidence: audit trail, access tests, change history</td></tr>
+      <tr><td data-l="Framework">ATEX / IECEx</td><td data-l="Asks">Equipment certified for the zone</td><td data-l="Answer">Certified handhelds and edge boxes only; software never requires a camera</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>A 26-week path from demo to a certified multi-client product</h2>
+  <div class="road" aria-label="Roadmap">
+    <div class="weeks"><div></div><div><span>wk 0</span><span>6</span><span>12</span><span>18</span><span>26</span></div></div>
+    <div class="row"><span>0 · Working build</span><div class="track"><div class="bar" style="left:0;width:6%">done</div></div></div>
+    <div class="row"><span>1 · Restricted-site pilot</span><div class="track"><div class="bar" style="left:4%;width:38%">hardware, one Aramco site</div></div></div>
+    <div class="row"><span>2 · SSO and Ariba live</span><div class="track"><div class="bar t" style="left:20%;width:30%">client credentials</div></div></div>
+    <div class="row"><span>3 · KSA hosting, hardening</span><div class="track"><div class="bar" style="left:26%;width:34%">pen test, DR</div></div></div>
+    <div class="row"><span>4 · Second client onboarded</span><div class="track"><div class="bar t" style="left:52%;width:24%">level 2 → 3</div></div></div>
+    <div class="row"><span>5 · ISO 27001 readiness</span><div class="track"><div class="bar" style="left:60%;width:40%">audit evidence</div></div></div>
+  </div>
+  <div class="two" style="margin-top:28px">
+    <div>
+      <h3>How it is sold</h3>
+      <ul class="plain">
+        <li>Platform subscription per contractor (tenant), tiered by active sites.</li>
+        <li>Edge kit per restricted site: hardware at cost plus a managed-service fee.</li>
+        <li>Implementation package per client interlink (SSO, Ariba, ERP), fixed price.</li>
+        <li>Support with an SLA; prices agreed with RGS after the pilot.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Open questions for RGS and Aramco</h3>
+      <ul class="plain">
+        <li>Which site and zone class for the pilot, and who certifies the handheld for it?</li>
+        <li>Is a laser barcode scanner acceptable where imagers are treated as cameras?</li>
+        <li>Which hosting does Aramco accept for contractor data (KSA region, provider)?</li>
+        <li>Ariba invoice rules for service POs: service entry sheet or PO flip?</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">Sample company names, people and figures in the demo are fictional. Hardware is named by category; models are chosen after the site trial.</div></footer>
