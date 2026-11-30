@@ -19,6 +19,7 @@ export async function AppShell({ session, area, badges = {}, children }: { sessi
       ? [
           { label: n("workspace"), items: [
             { href: "/ops/agent", label: n("myAgent"), icon: "spark", badge: badges.agent },
+            { href: "/demo", label: locale === "ar" ? "سيناريو العرض" : "Demo script", icon: "doc" },
             { href: "/ops", label: n("overview"), icon: "home" },
             { href: "/ops/oversight", label: n("oversight"), icon: "spark" },
             { href: "/ops/projects", label: n("projects"), icon: "clipboard" },

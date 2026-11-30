@@ -7,29 +7,39 @@ export type NavItem = { href: string; label: string; icon: string; badge?: numbe
 export function NavLinks({ groups }: { groups: { label?: string; items: NavItem[] }[] }) {
   const path = usePathname();
   return (
-    <nav className="flex flex-col gap-5">
-      {groups.map((g, gi) => (
-        <div key={gi} className="flex flex-col gap-0.5">
-          {g.label && <span className="px-3 pb-1 text-[10.5px] font-semibold uppercase tracking-[.1em] text-white/40">{g.label}</span>}
-          {g.items.map((it) => {
-            const active = path === it.href || (it.href.split("/").length > 2 && path.startsWith(it.href));
-            return (
-              <Link
-                key={it.href}
-                href={it.href}
-                aria-current={active ? "page" : undefined}
-                className={`group flex items-center gap-3 rounded-lg px-3 py-2 text-[13.5px] font-medium transition ${active ? "bg-white/10 text-white" : "text-white/65 hover:bg-white/5 hover:text-white"}`}
-              >
-                <span className={`flex size-5 items-center justify-center ${active ? "text-brand" : "text-white/45 group-hover:text-white/70"}`} aria-hidden>
-                  <Icon name={it.icon} />
-                </span>
-                <span className="flex-1 truncate">{it.label}</span>
-                {!!it.badge && <span className="rounded-full bg-brand px-1.5 text-[11px] font-bold text-white tabular">{it.badge}</span>}
-              </Link>
-            );
-          })}
-        </div>
-      ))}
+    <nav className="flex flex-col gap-4">
+      {groups.map((g, gi) => {
+        const isActive = (it: NavItem) => path === it.href || (it.href.split("/").length > 2 && path.startsWith(it.href));
+        const links = g.items.map((it) => {
+          const active = isActive(it);
+          return (
+            <Link
+              key={it.href}
+              href={it.href}
+              aria-current={active ? "page" : undefined}
+              className={`group flex items-center gap-3 rounded-lg px-3 py-2 text-[13.5px] font-medium transition ${active ? "bg-white/10 text-white" : "text-white/65 hover:bg-white/5 hover:text-white"}`}
+            >
+              <span className={`flex size-5 items-center justify-center ${active ? "text-brand" : "text-white/45 group-hover:text-white/70"}`} aria-hidden>
+                <Icon name={it.icon} />
+              </span>
+              <span className="flex-1 truncate">{it.label}</span>
+              {!!it.badge && <span className="rounded-full bg-brand px-1.5 text-[11px] font-bold text-white tabular">{it.badge}</span>}
+            </Link>
+          );
+        });
+        // The first three sections stay open; the rest fold away unless you're on one of their pages.
+        if (gi < 3 || !g.label) return <div key={gi} className="flex flex-col gap-0.5">{g.label && <span className="px-3 pb-1 text-[10.5px] font-semibold uppercase tracking-[.1em] text-white/40">{g.label}</span>}{links}</div>;
+        const badge = g.items.reduce((t, it) => t + (it.badge ?? 0), 0);
+        return (
+          <details key={gi} open={g.items.some(isActive)} className="group/sec flex flex-col gap-0.5">
+            <summary className="flex cursor-pointer list-none items-center gap-2 px-3 pb-1 text-[10.5px] font-semibold uppercase tracking-[.1em] text-white/40 hover:text-white/70 [&::-webkit-details-marker]:hidden">
+              <span className="transition-transform duration-150 group-open/sec:rotate-90 rtl:-scale-x-100" aria-hidden>›</span>{g.label}
+              {!!badge && <span className="ms-auto rounded-full bg-brand/80 px-1.5 text-[10px] font-bold normal-case tracking-normal text-white tabular">{badge}</span>}
+            </summary>
+            {links}
+          </details>
+        );
+      })}
     </nav>
   );
 }

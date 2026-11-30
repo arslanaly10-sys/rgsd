@@ -5,9 +5,10 @@ import { requestCodeAction, verifyCodeAction, verifyMfaAction } from "@/app/auth
 import { Flash } from "@/components/ui";
 import { getPendingMfa } from "@/lib/auth";
 import { authMode } from "@/lib/identity";
+import { POSITION } from "@/lib/positions";
 import { rows, withSystem } from "@/lib/db";
 
-type P = { id: string; full_name: string; full_name_ar: string | null; role: string; title: string | null; company: string | null; company_ar: string | null };
+type P = { id: string; full_name: string; full_name_ar: string | null; role: string; position: string | null; title: string | null; company: string | null; company_ar: string | null };
 
 export default async function Login({ searchParams }: { searchParams: Promise<{ step?: string; email?: string; dev?: string; msg?: string }> }) {
   const sp = await searchParams;
@@ -16,14 +17,32 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
   const t = await getTranslations();
   const locale = (await getLocale()) as "en" | "ar";
   const people = mode !== "demo" ? [] : await withSystem((db) =>
-    rows<P>(db, `select p.id, p.full_name, p.full_name_ar, p.role, p.title, c.name company, c.name_ar company_ar
+    rows<P>(db, `select p.id, p.full_name, p.full_name_ar, p.role, p.position, p.title, c.name company, c.name_ar company_ar
                  from profiles p left join client_companies c on c.id = p.client_company_id where p.status = 'active'
                  order by (p.client_company_id is not null), array_position(array['ops_manager','estimator','inspector','site_supervisor','yard_logistics','hse_training','finance','admin','client_admin','client_user'], p.role)`),
   );
-  const staff = people.filter((p) => !p.role.startsWith("client_"));
-  const clients = people.filter((p) => p.role.startsWith("client_"));
+  // Grouped by story so a presenter finds the right person quickly; ★ marks where to start.
+  const MGMT = ["general_manager", "ops_manager", "project_manager", "commercial_qs", "finance", "sales_bd", "estimator", "admin"];
+  const ORDER = ["general_manager", "ops_manager", "project_manager", "estimator", "sales_bd", "commercial_qs", "finance", "admin", "qaqc_manager", "inspector", "hse_training", "hr_saudization", "procurement", "yard_logistics", "site_supervisor", "foreman", "document_controller", "client_pm", "client_consultant", "client_hse", "client_procurement", "client_executive", "client_requester"];
+  const rank = (p: P) => { const i = ORDER.indexOf(p.position ?? ""); return i < 0 ? 99 : i; };
+  const STORIES: [RegExp, string, string][] = [[/aramco/i, "Aramco offshore", "أرامكو البحرية"], [/sadara/i, "Sadara turnaround", "صيانة صدارة"], [/bargash/i, "Al Bargash developer", "البرقاش للتطوير"], [/qiddiya/i, "Qiddiya giga-project", "القدية"]];
+  const staffMgmt = people.filter((p) => !p.role.startsWith("client_") && MGMT.includes(p.position ?? "")).sort((a, b) => rank(a) - rank(b));
+  const staffSite = people.filter((p) => !p.role.startsWith("client_") && !MGMT.includes(p.position ?? "")).sort((a, b) => rank(a) - rank(b));
+  const companies = [...new Set(people.filter((p) => p.company).map((p) => p.company!))].sort((a, b) => {
+    const ia = STORIES.findIndex(([re]) => re.test(a)), ib = STORIES.findIndex(([re]) => re.test(b));
+    return (ia < 0 ? 9 : ia) - (ib < 0 ? 9 : ib) || a.localeCompare(b);
+  });
+  const groups: { title: string; list: P[]; start?: string }[] = [
+    { title: locale === "ar" ? "RGS · الإدارة والتجاري" : "RGS · Management & commercial", list: staffMgmt, start: "general_manager" },
+    { title: locale === "ar" ? "RGS · الجودة والسلامة والموقع" : "RGS · Quality, safety & site", list: staffSite, start: "foreman" },
+    ...companies.map((c) => {
+      const st = STORIES.find(([re]) => re.test(c));
+      const list = people.filter((p) => p.company === c).sort((a, b) => rank(a) - rank(b));
+      return { title: `${st ? `${locale === "ar" ? st[2] : st[1]} · ` : ""}${locale === "ar" && list[0]?.company_ar ? list[0].company_ar : c}`, list, start: "client_pm" };
+    }),
+  ];
 
-  const Person = ({ p }: { p: P }) => (
+  const Person = ({ p, star }: { p: P; star?: boolean }) => (
     <form action={signInAs}>
       <input type="hidden" name="profileId" value={p.id} />
       <button className="group flex w-full items-center gap-3 rounded-xl border border-line bg-panel px-4 py-3 text-start transition hover:border-brand hover:shadow-sm">
@@ -32,12 +51,9 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate font-medium text-ink">{locale === "ar" && p.full_name_ar ? p.full_name_ar : p.full_name}</span>
-          <span className="block truncate text-xs text-muted">
-            {t(`roles.${p.role}`)}
-            {p.company ? ` · ${locale === "ar" && p.company_ar ? p.company_ar : p.company}` : ""}
-          </span>
+          <span className="block truncate text-xs text-muted">{(POSITION[p.position ?? ""] ? (locale === "ar" ? POSITION[p.position!].ar : POSITION[p.position!].en) : t(`roles.${p.role}`))}</span>
         </span>
-        <span className="text-brand opacity-0 transition group-hover:opacity-100 rtl:rotate-180" aria-hidden>→</span>
+        {star ? <span className="shrink-0 rounded-md bg-brand px-1.5 py-0.5 text-[10px] font-bold text-white">{locale === "ar" ? "ابدأ هنا" : "★ Start here"}</span> : <span className="text-brand opacity-0 transition group-hover:opacity-100 rtl:rotate-180" aria-hidden>→</span>}
       </button>
     </form>
   );
@@ -106,10 +122,12 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
           </div>
           {mode === "demo" && <>
           <p className="mt-8 text-sm text-muted">{t("login.subtitle")}</p>
-          <h3 className="eyebrow mt-8 mb-3">{t("login.staff")}</h3>
-          <div className="grid gap-2 sm:grid-cols-2">{staff.map((p) => <Person key={p.id} p={p} />)}</div>
-          <h3 className="eyebrow mt-8 mb-3">{t("login.clients")}</h3>
-          <div className="grid gap-2 sm:grid-cols-2">{clients.map((p) => <Person key={p.id} p={p} />)}</div>
+          {groups.map((g) => (
+            <section key={g.title} className="mt-7">
+              <h3 className="eyebrow mb-2">{g.title}</h3>
+              <div className="grid gap-2 sm:grid-cols-2">{g.list.map((p, i) => <Person key={p.id} p={p} star={p.position === g.start && g.list.findIndex((x) => x.position === g.start) === i} />)}</div>
+            </section>
+          ))}
           </>}
         </div>
       </section>
