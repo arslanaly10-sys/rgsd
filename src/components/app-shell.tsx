@@ -21,6 +21,7 @@ export async function AppShell({ session, area, badges = {}, children }: { sessi
             { href: "/ops/agent", label: n("myAgent"), icon: "spark", badge: badges.agent },
             { href: "/demo", label: locale === "ar" ? "سيناريو العرض" : "Demo script", icon: "doc" },
             { href: "/ops", label: n("overview"), icon: "home" },
+            { href: "/ops/command", label: n("command"), icon: "spark" },
             { href: "/ops/oversight", label: n("oversight"), icon: "spark" },
             { href: "/ops/projects", label: n("projects"), icon: "clipboard" },
             { href: "/ops/map", label: n("map"), icon: "pin" },
@@ -92,6 +93,7 @@ export async function AppShell({ session, area, badges = {}, children }: { sessi
           { label: n("workspace"), items: [
             { href: "/client/agent", label: n("myAgent"), icon: "spark", badge: badges.agent },
             { href: "/client", label: n("overview"), icon: "home" },
+            { href: "/client/command", label: n("command"), icon: "spark" },
             { href: "/client/projects", label: n("projects"), icon: "clipboard" },
             { href: "/client/map", label: n("map"), icon: "pin" },
             { href: "/client/reports", label: n("reports"), icon: "doc" },

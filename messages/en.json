@@ -99,7 +99,8 @@
     "myAgent": "My agent",
     "teamAgents": "Everyone's agents",
     "journeys": "Request journeys",
-    "edge": "Restricted sites · ledger"
+    "edge": "Restricted sites · ledger",
+    "command": "Command centre"
   },
   "kpi": {
     "activeSites": "Active sites",

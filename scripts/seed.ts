@@ -12,6 +12,7 @@ import { seedWest } from "./seed-west";
 import { seedGallery } from "./seed-gallery";
 import { seedAgents } from "./seed-agents";
 import { seedEdge } from "./seed-edge";
+import { seedMetrics } from "./seed-metrics";
 
 loadEnv();
 
@@ -522,6 +523,8 @@ export async function seed(client: Client): Promise<Record<string, string>> {
   await seedAgents({ db, insert, org });
   // ── Restricted sites: RFID/NFC tag registry, worker badges, edge nodes and a signed field ledger ──
   await seedEdge({ db, org });
+  // ── Command centre: 180 days of sample daily metrics and report schedules ──
+  await seedMetrics({ db, org });
 
   // Clear audit noise from seeding.
   await db.query("delete from audit_log");

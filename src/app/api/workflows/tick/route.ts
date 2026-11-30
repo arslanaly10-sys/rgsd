@@ -4,6 +4,7 @@ import { tick } from "@/lib/workflows/engine";
 import { dispatchNotifications } from "@/lib/channels";
 import { runAllAgents } from "@/lib/agents/personal";
 import { refreshAiMode } from "@/lib/ai/provider";
+import { refreshTodayMetrics, runReportSchedules } from "@/lib/command";
 
 // Called by Vercel Cron; also fans notifications out to email / WhatsApp / SMS.
 // (Authorization: Bearer CRON_SECRET) to resume queued or interrupted workflows.
@@ -15,5 +16,7 @@ export async function GET(req: Request) {
   await refreshAiMode();
   const resumed = await tick();
   const agents = await runAllAgents(); // each person's agent: briefing, standing jobs, chasing, inbox triage
-  return NextResponse.json({ resumed, agents, notifications: await dispatchNotifications() });
+  const metrics = await refreshTodayMetrics(); // today's live row per site and service line for the command centre
+  const reports = await runReportSchedules(); // scheduled daily reports, weekly summaries, board packs
+  return NextResponse.json({ resumed, agents, metrics, reports, notifications: await dispatchNotifications() });
 }
