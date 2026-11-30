@@ -98,7 +98,8 @@
     "map": "Projects map",
     "myAgent": "My agent",
     "teamAgents": "Everyone's agents",
-    "journeys": "Request journeys"
+    "journeys": "Request journeys",
+    "edge": "Restricted sites · ledger"
   },
   "kpi": {
     "activeSites": "Active sites",

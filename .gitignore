@@ -9,3 +9,6 @@ next-env.d.ts
 .vercel
 uploads/
 test-results/
+__pycache__/
+.pytest_cache/
+services/edge/data/

@@ -22,7 +22,9 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["pg"],
   poweredByHeader: false,
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    // Restricted-area screens: the browser itself refuses the camera, whatever the page code does.
+    const noCamera = [{ key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" }];
+    return [{ source: "/:path*", headers: securityHeaders }, { source: "/field/restricted", headers: noCamera }, { source: "/field/restricted/:path*", headers: noCamera }];
   },
 };
 

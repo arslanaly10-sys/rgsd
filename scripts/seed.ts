@@ -11,6 +11,7 @@ import { seedCommercial } from "./seed-commercial";
 import { seedWest } from "./seed-west";
 import { seedGallery } from "./seed-gallery";
 import { seedAgents } from "./seed-agents";
+import { seedEdge } from "./seed-edge";
 
 loadEnv();
 
@@ -47,7 +48,7 @@ export async function seed(client: Client): Promise<Record<string, string>> {
   s = 20261126;
   await db.query("begin");
   // Clear (child tables cascade from organizations)
-  await db.query("delete from audit_log; delete from organizations;");
+  await db.query("set app.allow_purge = 'on'; delete from audit_log; delete from organizations; reset app.allow_purge;");
 
   const org = await insert("organizations", { name: "Resa Gulf Scaffolding Co. Ltd.", name_ar: "شركة ريسا الخليج للسقالات" });
 
@@ -519,6 +520,8 @@ export async function seed(client: Client): Promise<Record<string, string>> {
   await seedGallery({ db, insert, day, org, people });
   // ── Hierarchy, four staffed client stories, approval limits, personal agents ──
   await seedAgents({ db, insert, org });
+  // ── Restricted sites: RFID/NFC tag registry, worker badges, edge nodes and a signed field ledger ──
+  await seedEdge({ db, org });
 
   // Clear audit noise from seeding.
   await db.query("delete from audit_log");
