@@ -31,11 +31,15 @@ const ACTS: { title: string; minutes: string; steps: Step[] }[] = [
     { who: "Nasser Al-Qahtani · HSE", path: "/ops/edge", click: "KRN → Start muster (Gas alarm) → Muster point reads → one person unaccounted → Found → Clear.", say: "BLE badges at the zone gates know who is inside; the muster roll shows who hasn't reached the muster point." },
     { who: "Mohammed Al-Dossary · Aramco PM", path: "/client/edge", click: "Verify every record.", say: "Aramco checks the whole chain itself: change, delete or reorder one record and verification fails." },
   ] },
-  { title: "6 · Command centre and trust", minutes: "4 min", steps: [
-    { who: "Fahad Al-Rashid · GM", path: "/ops/command", click: "KPIs, cash and programme curves (hover), heatmap → click KRN → its project → back. Programme forecast: projects at risk.", say: "Money, programme, safety and quality in one view, with forecasts that say how they were worked out." },
-    { who: "Waleed Al-Shammari · Aramco executive", path: "/client/command", click: "Same screen, Aramco only. Then 'Our link with RGS'.", say: "Clients get the same command centre for their own portfolio, and see where they are on the trust ladder." },
+  { title: "6 · The customer's command centre and trust", minutes: "4 min", steps: [
+    { who: "Waleed Al-Shammari · Aramco executive", path: "/client/command", click: "KPIs, cash and programme curves (hover), heatmap → click KRN → its project. Then 'Our link with RGS'.", say: "The customer's own portfolio view. RGS's internal dashboards stay where they are; this is what the customer sees, and nothing here duplicates them." },
     { who: "Fahad (GM)", path: "/ops/clients", click: "Aramco (level 4) → evidence and history. Qiddiya → try level 3 → refused: no DSA, no SSO.", say: "Clients are connected step by step: portal, then shared work, then SSO and ERP, then agent-to-agent. Each step needs evidence." },
     { who: "Khalid Al-Mutairi · Admin", path: "/ops/integrations", click: "SAP Ariba → Run sync → log: invoices without a PO held back with the reason.", say: "Connectors for Ariba, SAP, Oracle, Salesforce, Entra ID and Power BI: real mappings and checks, sandbox transport until credentials are issued." },
+  ] },
+  { title: "7 · Stage 1: RGS's daily files feed the customer's folder", minutes: "4 min", steps: [
+    { who: "Imran Qureshi · Operations", path: "/ops/intake", click: "Download the Timesheet, Materials and Delivery templates, upload them (Read and apply). One bad row is listed with its reason.", say: "No Oracle connection and no group IT approval needed: today's spreadsheets are read as they are, matched to each project by its number, and go straight to the right customer." },
+    { who: "Imran", path: "/ops/projects", click: "Karan project → Shared folder → share the signed contract (PDF) and an invoice.", say: "One shared folder per project: contract and T&Cs, daily site records, delivery notes and invoices, sign-offs and handover certificates." },
+    { who: "Mohammed Al-Dossary · Aramco PM", path: "/client/projects", click: "Karan project → Shared folder: who is on site today and their hours, materials, deliveries, and the documents. Bell: notified of the new invoice.", say: "Look at clause such and such: it's right there. No back and forth; both sides see the same records." },
   ] },
 ];
 
@@ -43,7 +47,7 @@ export default async function DemoScript() {
   await requireSession();
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
-      <h1 className="text-3xl font-semibold">Demo script · 25 minutes</h1>
+      <h1 className="text-3xl font-semibold">Demo script · 30 minutes</h1>
       <p className="mt-2 text-sm text-muted">Sign in as each person from the login page (people are grouped by story; ★ marks where to start). Open the key pages 10 minutes before the meeting so they're warm. All data is sample data; images are RGS photos used as illustrations.</p>
       <ol className="mt-6 grid gap-6">
         {ACTS.map((a) => (
