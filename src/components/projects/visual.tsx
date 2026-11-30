@@ -1,3 +1,5 @@
+import MAP from "@/lib/map-data.json";
+import { geoMercator } from "d3-geo";
 import Link from "next/link";
 import { fmtDate, fmtSAR, type Loc } from "@/lib/format";
 import type { Photo } from "@/lib/gallery";
@@ -166,41 +168,51 @@ export function BeforeAfter({ before, after, l }: { before: Photo; after: Photo;
 }
 
 // ───────────────────────── Map of the Kingdom ─────────────────────────
-// Simplified outline of Saudi Arabia (lon, lat), for orientation only.
-const KSA: [number, number][] = [
-  [34.95, 29.36], [36.07, 29.19], [36.5, 29.5], [37.0, 31.5], [39.2, 32.15], [40.4, 31.95], [42.0, 31.1], [44.7, 29.2], [46.55, 29.1], [47.7, 28.53], [48.42, 28.55],
-  [48.8, 27.7], [49.3, 27.2], [49.67, 27.0], [50.15, 26.65], [50.2, 26.2], [50.5, 25.6], [50.8, 24.75], [51.6, 24.25], [52.6, 22.95], [55.1, 22.62], [55.67, 22.0],
-  [55.0, 20.0], [52.0, 19.0], [49.1, 18.6], [48.2, 18.2], [47.4, 17.1], [46.4, 17.25], [44.6, 17.42], [43.3, 17.55], [43.0, 16.7], [42.8, 16.4], [42.55, 16.9],
-  [41.8, 17.9], [41.2, 18.8], [40.8, 19.6], [39.7, 20.8], [39.17, 21.5], [39.0, 22.4], [38.95, 22.9], [38.5, 23.6], [38.06, 24.09], [37.3, 25.0], [36.6, 25.9], [35.6, 27.3], [35.15, 28.05], [34.6, 28.1], [34.95, 29.36],
-];
-const LON0 = 34, LON1 = 56.5, LAT0 = 15.8, LAT1 = 32.5, MW = 1000, MH = Math.round(((LAT1 - LAT0) / (LON1 - LON0)) * MW * 1.05);
-const px = (lon: number, lat: number) => [((lon - LON0) / (LON1 - LON0)) * MW, ((LAT1 - lat) / (LAT1 - LAT0)) * MH] as const;
-const CITIES: [string, string, number, number][] = [["Jubail", "الجبيل", 49.66, 27.0], ["Dammam", "الدمام", 50.1, 26.43], ["Riyadh", "الرياض", 46.7, 24.7], ["Jeddah", "جدة", 39.17, 21.54], ["Makkah", "مكة المكرمة", 39.83, 21.42], ["Madinah", "المدينة المنورة", 39.6, 24.47], ["Tabuk", "تبوك", 36.57, 28.38], ["Abha", "أبها", 42.5, 18.22]];
+// Real borders and coastlines (Natural Earth 1:50m via world-atlas), projected once by scripts/gen-map.ts.
+
+const proj = geoMercator().scale(MAP.scale).translate(MAP.translate as [number, number]);
+const px = (lon: number, lat: number) => proj([lon, lat]) ?? [0, 0];
+const CITIES: [string, string, number, number][] = [["Riyadh", "الرياض", 46.72, 24.71], ["Jeddah", "جدة", 39.17, 21.54], ["Makkah", "مكة المكرمة", 39.83, 21.42], ["Madinah", "المدينة المنورة", 39.61, 24.47], ["Dammam", "الدمام", 50.1, 26.43], ["Jubail", "الجبيل", 49.66, 27.01], ["Khobar", "الخبر", 50.21, 26.28], ["Tabuk", "تبوك", 36.57, 28.38], ["Abha", "أبها", 42.5, 18.22], ["Yanbu", "ينبع", 38.06, 24.09], ["Rabigh", "رابغ", 39.03, 22.8], ["Hail", "حائل", 41.69, 27.52], ["Jazan", "جازان", 42.55, 16.89], ["NEOM", "نيوم", 35.2, 28.0], ["Ras Tanura", "رأس تنورة", 50.16, 26.64], ["Karan field", "حقل كران", 49.8, 27.7]];
+// Label offsets that keep neighbouring cities apart.
+const LABEL: Record<string, [number, number, "start" | "end"]> = { Jeddah: [-14, 5, "end"], Makkah: [14, 18, "start"], Rabigh: [-14, 4, "end"], Jubail: [-14, 4, "end"], Khobar: [14, 18, "start"], Dammam: [14, 4, "start"], "Karan field": [14, -6, "start"], "Ras Tanura": [14, 4, "start"] };
 
 export function KsaMap({ pins, selected, base, l }: { pins: { city: string; count: number; lat: number; lng: number; lines: string[] }[]; selected?: string; base: string; l: Loc }) {
-  const outline = KSA.map(([a, b]) => px(a, b).join(",")).join(" ");
+  const ksa = MAP.countries.find((c) => c.id === "682")!;
   return (
-    <svg viewBox={`0 0 ${MW} ${MH}`} className="w-full" role="img" aria-label={tx(l, "Map of RGS projects in Saudi Arabia", "خريطة مشاريع RGS في المملكة")}>
-      <rect width={MW} height={MH} fill="#dbeaf3" />
-      <polygon points={outline} fill="#f3ead8" stroke="#c9b48c" strokeWidth="2" />
-      {CITIES.filter(([en]) => !pins.some((p) => p.city === en)).map(([en, ar, lon, lat]) => { const [x, y] = px(lon, lat); return <g key={en}><circle cx={x} cy={y} r="3.5" fill="#9b8a6a" /><text x={x + 7} y={y + 4} fontSize="15" fill="#8b7a5a">{l === "ar" ? ar : en}</text></g>; })}
-      <text x={px(51.3, 26.9)[0]} y={px(51.3, 26.9)[1]} fontSize="16" fill="#6a8ea3" fontStyle="italic">{tx(l, "Arabian Gulf", "الخليج العربي")}</text>
-      <text x={px(37.2, 22.4)[0]} y={px(37.2, 22.4)[1]} fontSize="16" fill="#6a8ea3" fontStyle="italic">{tx(l, "Red Sea", "البحر الأحمر")}</text>
+    <svg viewBox={`0 0 ${MAP.W} ${MAP.H}`} className="w-full rounded-lg" role="img" aria-label={tx(l, "Map of RGS projects in Saudi Arabia", "خريطة مشاريع RGS في المملكة")}>
+      <defs>
+        <linearGradient id="sea" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#bcd9ea" /><stop offset="1" stopColor="#9cc4dc" /></linearGradient>
+        <radialGradient id="sand" cx="55%" cy="45%" r="70%"><stop offset="0" stopColor="#f3e3c3" /><stop offset=".55" stopColor="#ead3a6" /><stop offset="1" stopColor="#dcbf8a" /></radialGradient>
+        <filter id="relief" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="4" seed="7" result="n" /><feDiffuseLighting in="n" lightingColor="#fff" surfaceScale="2.2" result="l"><feDistantLight azimuth="315" elevation="55" /></feDiffuseLighting><feComposite in="l" in2="SourceGraphic" operator="in" /></filter>
+        <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%"><feDropShadow dx="0" dy="2" stdDeviation="3" floodColor="#5a4a2a" floodOpacity=".25" /></filter>
+        <clipPath id="ksaclip"><path d={ksa.d} /></clipPath>
+      </defs>
+      <rect width={MAP.W} height={MAP.H} fill="url(#sea)" />
+      <path d={MAP.graticule} fill="none" stroke="#ffffff" strokeOpacity=".35" strokeWidth=".7" />
+      {MAP.countries.filter((c) => c.id !== "682").map((c) => <path key={c.id} d={c.d} fill="#e9e4da" stroke="#c9bfae" strokeWidth=".8" />)}
+      <g filter="url(#shadow)"><path d={ksa.d} fill="url(#sand)" stroke="#a8875a" strokeWidth="1.4" /></g>
+      <rect width={MAP.W} height={MAP.H} clipPath="url(#ksaclip)" filter="url(#relief)" opacity=".22" style={{ mixBlendMode: "multiply" }} />
+      {MAP.countries.filter((c) => c.en && c.id !== "682" && c.id !== "048" && c.cx > 20 && c.cx < MAP.W - 20 && c.cy > 20 && c.cy < MAP.H - 20).map((c) => <text key={c.id} x={c.cx} y={c.cy} fontSize="13" textAnchor="middle" fill="#8f8573" letterSpacing="1.5">{(l === "ar" ? c.ar : c.en).toUpperCase()}</text>)}
+      {(() => { const [x, y] = px(37.5, 22.6); return <text x={x} y={y} fontSize="15" fill="#5d8aa6" fontStyle="italic" transform={`rotate(-55 ${x} ${y})`}>{tx(l, "Red Sea", "البحر الأحمر")}</text>; })()}
+      {(() => { const [x, y] = px(51.3, 27.3); return <text x={x} y={y} fontSize="15" fill="#5d8aa6" fontStyle="italic" transform={`rotate(-38 ${x} ${y})`}>{tx(l, "Arabian Gulf", "الخليج العربي")}</text>; })()}
+      {(() => { const [x, y] = px(45.6, 23.2); return <text x={x} y={y} fontSize="20" textAnchor="middle" fill="#a8875a" fillOpacity=".55" letterSpacing="6" fontWeight="600">{tx(l, "SAUDI ARABIA", "المملكة العربية السعودية")}</text>; })()}
+      {CITIES.filter(([en, , lon, lat]) => { const [x, y] = px(lon, lat); return !pins.some((p) => { const [a, b] = px(p.lng, p.lat); return p.city === en || Math.hypot(a - x, b - y) < 45; }); }).map(([en, ar, lon, lat]) => { const [x, y] = px(lon, lat); return <g key={en}><circle cx={x} cy={y} r="3" fill="#7a6a4f" /><text x={x + 6} y={y + 4} fontSize="12" fill="#6f604a">{l === "ar" ? ar : en}</text></g>; })}
       {pins.map((p) => {
         const [x, y] = px(p.lng, p.lat);
         const on = selected === p.city;
         const cityAr = CITIES.find(([en]) => en === p.city)?.[1];
-        // Keep neighbouring labels apart (Jeddah/Makkah, Jubail/Khobar).
-        const left = ["Jeddah", "Jubail", "Rabigh"].includes(p.city), below = ["Makkah", "Khobar"].includes(p.city);
+        const [dx, dy, anchor] = LABEL[p.city] ?? [14, -10, "start"];
         return (
           <a key={p.city} href={`${base}/map?city=${encodeURIComponent(p.city)}`} data-pin={p.city}>
-            <circle cx={x} cy={y} r={on ? 22 : 16 + Math.min(8, p.count * 2)} fill="#f9441a" opacity={on ? 0.35 : 0.2} />
-            <circle cx={x} cy={y} r={on ? 12 : 10} fill="#f9441a" stroke="#fff" strokeWidth="3" />
-            <text x={x} y={y + 5} fontSize="13" fontWeight="700" textAnchor="middle" fill="#fff">{p.count}</text>
-            <text x={left ? x - 18 : x + 18} y={y + (below ? 30 : -10)} textAnchor={left ? "end" : "start"} fontSize="18" fontWeight="700" fill="#141922" stroke="#f3ead8" strokeWidth="4" paintOrder="stroke">{l === "ar" && cityAr ? cityAr : p.city}</text>
+            <circle cx={x} cy={y} r={on ? 20 : 14 + Math.min(8, p.count * 2)} fill="#f9441a" opacity={on ? 0.3 : 0.18} />
+            <path d={`M${x} ${y + 1} c-7 -9 -11 -13 -11 -19 a11 11 0 1 1 22 0 c0 6 -4 10 -11 19z`} fill="#f9441a" stroke="#fff" strokeWidth="2" />
+            <text x={x} y={y - 14} fontSize="11" fontWeight="700" textAnchor="middle" fill="#fff">{p.count}</text>
+            <text x={x + dx} y={y + dy} textAnchor={anchor} fontSize="16" fontWeight="700" fill="#141922" stroke="#f7ecd6" strokeWidth="4" paintOrder="stroke">{l === "ar" && cityAr ? cityAr : p.city}</text>
           </a>
         );
       })}
+      {(() => { const [x0, y0] = px(54.2, 16.4), [x1] = px(54.2 + 500 / (111.32 * Math.cos((16.4 * Math.PI) / 180)), 16.4); return <g><rect x={x0 - 6} y={y0 - 16} width={x1 - x0 + 12} height="24" fill="#fff" fillOpacity=".7" rx="3" /><line x1={x0} y1={y0} x2={x1} y2={y0} stroke="#3c3c3c" strokeWidth="2" /><text x={(x0 + x1) / 2} y={y0 - 4} fontSize="10" textAnchor="middle" fill="#3c3c3c">500 km</text></g>; })()}
+      <text x={MAP.W - 8} y={MAP.H - 8} fontSize="9" textAnchor="end" fill="#5b6b7a">Borders: Natural Earth</text>
     </svg>
   );
 }
