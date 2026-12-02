@@ -19,7 +19,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  serverExternalPackages: ["pg"],
+  serverExternalPackages: ["pg", "bwip-js", "exceljs"],
   poweredByHeader: false,
   async headers() {
     // Restricted-area screens: the browser itself refuses the camera, whatever the page code does.

@@ -20,7 +20,7 @@ export async function seedEdge({ db, org }: { db: Client; org: string }) {
   await db.query("update sites set zone = 'hazardous' where org_id = $1 and code = 'SDR'", [org]);
 
   // Tag registry for every scaffold on restricted and hazardous sites.
-  const tags = await q<{ id: string; tag_no: string; code: string }>("select sc.id, sc.tag_no, si.code from scaffolds sc join sites si on si.id = sc.site_id where si.zone <> 'open' order by sc.tag_no");
+  const tags = await q<{ id: string; tag_no: string; code: string }>("select sc.id, sc.tag_no, si.code from scaffolds sc join sites si on si.id = sc.site_id order by sc.tag_no");
   for (const t of tags) await db.query("update scaffolds set rfid_epc = $2, nfc_uid = $3 where id = $1", [t.id, epcFor(t.tag_no), nfcFor(t.tag_no)]);
 
   // Every worker carries a BLE/NFC access badge.
