@@ -79,7 +79,7 @@ export async function ProjectDetailPage({ s, base, msg, id, tab = "overview", li
             <div><dt className="text-xs text-muted">{tx(l, "RGS representative", "ممثل RGS")}</dt><dd className="font-semibold">{e?.rgs_pm ?? "—"}</dd></div>
             <div><dt className="text-xs text-muted">{tx(l, "Planned completion", "الإنجاز المخطط")}</dt><dd className="font-semibold">{fmtDate(p.end_date, l)}</dd></div>
           </dl>
-          <div className="mt-4 flex flex-wrap gap-2"><ButtonLink href={`/reports/${id}`} variant="ghost">{tx(l, "Weekly report", "التقرير الأسبوعي")}</ButtonLink>{staff && <MeasureButton projectId={id} back={back} />}</div>
+          <div className="mt-4 flex flex-wrap gap-2"><ButtonLink href={`/reports/${id}`} variant="ghost">{tx(l, "Weekly report", "التقرير الأسبوعي")}</ButtonLink><ButtonLink href={`/dossier/${id}`} variant="ghost">{tx(l, "Handover dossier", "ملف التسليم")}</ButtonLink>{staff && <MeasureButton projectId={id} back={back} />}</div>
         </div>
         <div>
           <div className="text-sm text-muted">{tx(l, "Overall progress", "التقدم الإجمالي")}</div>
