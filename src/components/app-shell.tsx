@@ -24,6 +24,7 @@ export async function AppShell({ session, area, badges = {}, children }: { sessi
             { href: "/ops/oversight", label: n("oversight"), icon: "spark" },
             { href: "/ops/projects", label: n("projects"), icon: "clipboard" },
             { href: "/ops/intake", label: n("intake"), icon: "inbox" },
+            { href: "/ops/paper", label: n("paper"), icon: "doc" },
             { href: "/ops/map", label: n("map"), icon: "pin" },
             { href: "/ops/reports", label: n("reports"), icon: "doc" },
           ] },
