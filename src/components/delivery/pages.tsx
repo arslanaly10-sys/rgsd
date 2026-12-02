@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ProjectFolderTab } from "@/components/projects/folder";
+import { ProjectDiaryTab } from "@/components/projects/diary";
 import { notFound } from "next/navigation";
 import { getLocale } from "next-intl/server";
 import type { Session } from "@/lib/auth";
@@ -35,9 +36,9 @@ export async function ProjectsPage({ s, base, msg }: P) {
   );
 }
 
-const TABS: [string, string, string][] = [["overview", "Overview", "نظرة عامة"], ["folder", "Shared folder", "الملفات المشتركة"], ["packages", "Service packages", "حزم الخدمات"], ["areas", "Site areas", "مناطق الموقع"], ["photos", "Progress photos", "صور التقدم"], ["commitments", "Commitments", "الالتزامات"], ["signoffs", "Sign-offs", "التوقيعات"], ["commercial", "Commercial", "التجاري"], ["changes", "Instructions & changes", "التعليمات والتغييرات"], ["activity", "Activity", "النشاط"]];
+const TABS: [string, string, string][] = [["overview", "Overview", "نظرة عامة"], ["diary", "Site diary", "يومية الموقع"], ["folder", "Shared folder", "الملفات المشتركة"], ["packages", "Service packages", "حزم الخدمات"], ["areas", "Site areas", "مناطق الموقع"], ["photos", "Progress photos", "صور التقدم"], ["commitments", "Commitments", "الالتزامات"], ["signoffs", "Sign-offs", "التوقيعات"], ["commercial", "Commercial", "التجاري"], ["changes", "Instructions & changes", "التعليمات والتغييرات"], ["activity", "Activity", "النشاط"]];
 
-export async function ProjectDetailPage({ s, base, msg, id, tab = "overview", line, stage }: P & { id: string; tab?: string; line?: string; stage?: string }) {
+export async function ProjectDetailPage({ s, base, msg, id, tab = "overview", line, stage, day }: P & { id: string; tab?: string; line?: string; stage?: string; day?: string }) {
   const l = await loc();
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const p = await getProject(s, id);
@@ -198,6 +199,7 @@ export async function ProjectDetailPage({ s, base, msg, id, tab = "overview", li
         </div>
       )}
       {tab === "changes" && <Card title={tx(l, "Instructions & changes", "التعليمات والتغييرات")}><InstructionList items={ins} l={l} staff={staff} back={back} /></Card>}
+      {tab === "diary" && <ProjectDiaryTab s={s} projectId={id} back={tabHref("diary")} day={day} l={l} />}
       {tab === "folder" && <ProjectFolderTab s={s} projectId={id} back={tabHref("folder")} l={l} />}
       {tab === "activity" && <Card title={tx(l, "What changed", "ما الذي تغير")}><ActivityList items={act} l={l} /></Card>}
     </>
