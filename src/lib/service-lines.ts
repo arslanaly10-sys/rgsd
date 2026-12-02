@@ -1,12 +1,13 @@
 /* Service lines RGS sells, with the stages used for stage-weighted progress. Pure and client-safe. */
 
-export const SERVICE_LINES = ["scaffolding", "waterproofing", "insulation"] as const;
+export const SERVICE_LINES = ["scaffolding", "waterproofing", "insulation", "fireproofing"] as const;
 export type ServiceLine = (typeof SERVICE_LINES)[number];
 
 export const SERVICE_META: Record<ServiceLine, { en: string; ar: string; accent: string; units: string[] }> = {
   scaffolding: { en: "Scaffolding & Access", ar: "السقالات والوصول", accent: "#f9441a", units: ["m3", "lot", "each"] },
   waterproofing: { en: "Waterproofing", ar: "العزل المائي", accent: "#1f6feb", units: ["m2", "lm", "each"] },
   insulation: { en: "Insulation & Heat-proofing", ar: "العزل الحراري", accent: "#b7791f", units: ["m2", "lm", "m3", "each"] },
+  fireproofing: { en: "Fireproofing", ar: "الحماية من الحريق", accent: "#9f1239", units: ["m2", "lm", "each"] },
 };
 
 export type Stage = { key: string; en: string; ar: string; weight: number };
@@ -25,6 +26,13 @@ export const STAGES: Record<ServiceLine, Stage[]> = {
     { key: "insulation", en: "Insulation layer", ar: "طبقة العزل", weight: 45 },
     { key: "cladding", en: "Cladding / vapour barrier", ar: "الكسوة / حاجز البخار", weight: 35 },
     { key: "inspection", en: "Thickness & seal inspection", ar: "فحص السماكة والإحكام", weight: 10 },
+  ],
+  fireproofing: [
+    { key: "surface_prep", en: "Blast clean (Sa 2½) and profile check", ar: "التنظيف بالسفع وفحص الخشونة", weight: 15 },
+    { key: "primer", en: "Primer", ar: "البرايمر", weight: 10 },
+    { key: "application", en: "Fireproofing build-up (cementitious / intumescent)", ar: "طبقات الحماية من الحريق", weight: 45 },
+    { key: "dft_check", en: "Thickness (DFT) and adhesion test", ar: "فحص السماكة والالتصاق", weight: 20 },
+    { key: "topcoat", en: "Top coat and touch-up", ar: "الطبقة النهائية والمعالجة", weight: 10 },
   ],
   scaffolding: [
     { key: "design", en: "Design & approval", ar: "التصميم والاعتماد", weight: 10 },

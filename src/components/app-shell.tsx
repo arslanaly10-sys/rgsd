@@ -48,6 +48,7 @@ export async function AppShell({ session, area, badges = {}, children }: { sessi
             { href: "/ops/inspections", label: n("itp"), icon: "clipboard" },
             { href: "/ops/scaffolds", label: n("scaffoldTags"), icon: "scaffold", badge: badges.overdue },
             { href: "/ops/edge", label: n("edge"), icon: "pin" },
+            { href: "/ops/equipment", label: n("equipment"), icon: "scaffold" },
             { href: "/ops/findings", label: n("findings"), icon: "inbox", badge: badges.findings },
             { href: "/ops/corrective", label: n("corrective"), icon: "check" },
             { href: "/ops/checklists", label: n("checklists"), icon: "doc" },
@@ -119,6 +120,8 @@ export async function AppShell({ session, area, badges = {}, children }: { sessi
           { label: n("quality"), items: [
             { href: "/client/inspections", label: n("itp"), icon: "clipboard" },
             { href: "/client/scaffolds", label: n("scaffoldTags"), icon: "scaffold" },
+            { href: "/client/equipment", label: n("equipment"), icon: "scaffold" },
+            { href: "/client/rental", label: n("rental"), icon: "money" },
             ...(session.trustLevel >= 3 ? [{ href: "/client/edge", label: n("edge"), icon: "pin" } as NavItem] : []),
             { href: "/client/findings", label: n("findings"), icon: "inbox" },
             { href: "/client/corrective", label: n("corrective"), icon: "check", badge: badges.closeouts },

@@ -16,6 +16,7 @@ import { seedMetrics } from "./seed-metrics";
 import { seedTenancy } from "./seed-tenancy";
 import { seedFolder } from "./seed-folder";
 import { seedDiary } from "./seed-diary";
+import { seedEquipment } from "./seed-equipment";
 
 loadEnv();
 
@@ -533,6 +534,7 @@ export async function seed(client: Client): Promise<Record<string, string>> {
   // ── Stage 1 customer portal: shared folders and a week of daily site records ──
   await seedFolder({ db, org });
   await seedDiary({ db, org });
+  await seedEquipment({ db, org });
 
   // Clear audit noise from seeding.
   await db.query("delete from audit_log");
