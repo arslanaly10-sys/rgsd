@@ -15,7 +15,9 @@ export async function AppShell({ session, area, badges = {}, children }: { sessi
   const n = (k: string) => t(`nav.${k}`);
 
   const groups: { label?: string; items: NavItem[] }[] =
-    area === "ops"
+    session.companyKind === "partner"
+      ? [{ label: n("workspace"), items: [{ href: "/client/partner", label: n("partner"), icon: "scaffold" }, { href: "/client/notifications", label: n("notifications"), icon: "inbox" }] }]
+      : area === "ops"
       ? [
           { label: n("workspace"), items: [
             { href: "/ops/agent", label: n("myAgent"), icon: "spark", badge: badges.agent },
@@ -62,6 +64,7 @@ export async function AppShell({ session, area, badges = {}, children }: { sessi
           ] },
           { label: n("operations"), items: [
             { href: "/ops/warroom", label: n("warroom"), icon: "spark" },
+            { href: "/screen", label: n("screen"), icon: "spark" },
             { href: "/ops/shipments", label: n("shipments"), icon: "truck" },
             { href: "/ops/cui", label: n("cui"), icon: "pin" },
             { href: "/ops/gate", label: n("gate"), icon: "people" },
@@ -82,6 +85,7 @@ export async function AppShell({ session, area, badges = {}, children }: { sessi
           { label: n("control"), items: [
             { href: "/ops/approvals", label: n("approvals"), icon: "check", badge: badges.approvals },
             { href: "/ops/integrations", label: n("integrations"), icon: "menu" },
+            { href: "/ops/oracle", label: n("oracle"), icon: "menu" },
             { href: "/ops/agents", label: n("agents"), icon: "spark" },
             ...(["admin", "ops_manager"].includes(session.role) ? [{ href: "/ops/agents/team", label: n("teamAgents"), icon: "people" } as NavItem] : []),
             { href: "/field", label: n("field"), icon: "phone" },
@@ -103,6 +107,8 @@ export async function AppShell({ session, area, badges = {}, children }: { sessi
             { href: "/client/agent", label: n("myAgent"), icon: "spark", badge: badges.agent },
             { href: "/client", label: n("overview"), icon: "home" },
             { href: "/client/command", label: n("command"), icon: "spark" },
+            { href: "/client/owner", label: n("owner"), icon: "home" },
+            { href: "/screen", label: n("screen"), icon: "spark" },
             { href: "/client/trust", label: n("trust"), icon: "check" },
             { href: "/client/projects", label: n("projects"), icon: "clipboard" },
             { href: "/client/map", label: n("map"), icon: "pin" },

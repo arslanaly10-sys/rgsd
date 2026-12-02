@@ -10,7 +10,7 @@ import { rows, withSystem } from "@/lib/db";
 
 type P = { id: string; full_name: string; full_name_ar: string | null; role: string; position: string | null; title: string | null; company: string | null; company_ar: string | null };
 
-export default async function Login({ searchParams }: { searchParams: Promise<{ step?: string; email?: string; dev?: string; msg?: string }> }) {
+export default async function Login({ searchParams }: { searchParams: Promise<{ step?: string; email?: string; dev?: string; msg?: string; error?: string; sso?: string }> }) {
   const sp = await searchParams;
   const mode = authMode();
   const pendingMfa = sp.step === "mfa" && (await getPendingMfa());
@@ -93,8 +93,12 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
         </div>
         <div className="mx-auto w-full max-w-xl flex-1 py-8">
           <h2 className="text-2xl font-semibold">{t("login.title")}</h2>
-          <Flash msg={sp.msg} />
-          <div className="mt-6 rounded-2xl border border-line bg-panel p-5">
+          <Flash msg={sp.msg ?? (sp.error ? `err:${sp.error}` : sp.sso === "none" ? "err:Single sign-on isn't set up for that account yet. Use the email code below." : undefined)} />
+          <div className="mt-6 grid gap-2 sm:grid-cols-2" data-sso>
+            <a href="/api/auth/sso/start?provider=rgs" className="flex items-center justify-center gap-2 rounded-xl border border-line bg-panel px-4 py-2.5 text-sm font-semibold hover:border-brand">{locale === "ar" ? "موظفو RGS: الدخول عبر Microsoft 365" : "RGS staff: Microsoft 365"}</a>
+            <form action="/api/auth/sso/start" className="flex gap-1"><input name="email" type="email" required placeholder={locale === "ar" ? "بريد شركتك" : "Company email for SSO"} aria-label="Company email for single sign-on" className="min-w-0 flex-1 rounded-xl border border-line px-3 text-sm" dir="ltr" /><button className="rounded-xl border border-line bg-panel px-3 text-sm font-semibold">SSO</button></form>
+          </div>
+          <div className="mt-4 rounded-2xl border border-line bg-panel p-5">
             {pendingMfa ? (
               <form action={verifyMfaAction} className="grid gap-3">
                 <label className="text-sm font-medium" htmlFor="mfa">{locale === "ar" ? "أدخل الرمز من تطبيق المصادقة" : "Enter the 6-digit code from your authenticator app"}</label>

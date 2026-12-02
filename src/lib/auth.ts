@@ -26,6 +26,8 @@ export type Session = {
   position: string;
   /** Client's place on the trust ladder (1–4); staff are 4. Decides which interlinks are on. */
   trustLevel: number;
+  /** 'partner' for equipment makers / third-party examiners; 'client' otherwise; null for RGS staff. */
+  companyKind: "client" | "partner" | null;
 };
 
 const PENDING = "rgs_mfa_pending";
@@ -91,15 +93,15 @@ export async function getSessionById(id: string, withState = false): Promise<(Se
     one<{
       id: string; org_id: string; role: Role; client_company_id: string | null; full_name: string; full_name_ar: string | null;
       title: string | null; email: string; locale: "en" | "ar"; company_name: string | null; company_name_ar: string | null;
-      status: string; session_version: number; mfa_enabled: boolean; position: string | null; trust_level: number | null;
-    }>(db, `select p.*, c.name as company_name, c.name_ar as company_name_ar, c.trust_level
+      status: string; session_version: number; mfa_enabled: boolean; position: string | null; trust_level: number | null; company_kind: "client" | "partner" | null;
+    }>(db, `select p.*, c.name as company_name, c.name_ar as company_name_ar, c.trust_level, c.kind as company_kind
             from profiles p left join client_companies c on c.id = p.client_company_id where p.id = $1`, [id]),
   );
   if (!p) return null;
   return {
     id: p.id, orgId: p.org_id, role: p.role, isStaff: isStaffRole(p.role), clientCompanyId: p.client_company_id,
     companyName: p.company_name, companyNameAr: p.company_name_ar, fullName: p.full_name, fullNameAr: p.full_name_ar,
-    title: p.title, email: p.email, locale: p.locale, mfaEnabled: p.mfa_enabled, position: p.position ?? defaultPosition(p.role), trustLevel: p.client_company_id ? p.trust_level ?? 1 : 4,
+    title: p.title, email: p.email, locale: p.locale, mfaEnabled: p.mfa_enabled, position: p.position ?? defaultPosition(p.role), trustLevel: p.client_company_id ? p.trust_level ?? 1 : 4, companyKind: p.client_company_id ? p.company_kind ?? "client" : null,
     ...(withState ? { status: p.status, sessionVersion: p.session_version } : {}),
   };
 }
