@@ -132,6 +132,9 @@ export async function diaryView(s: Session, projectId: string, day?: string) {
     const pick = day ? days.find((x) => x.day === day) : days[0];
     const diary = pick ? await one<Diary>(db, "select *, day::text from site_diaries where id = $1", [pick.id]) : null;
     const lines = diary ? await rows<DiaryLine>(db, "select id, section, ref, text, qty::text, uom, hours::text, gate_hours::text, cause, source, status, dispute_reason, resolution from diary_lines where diary_id = $1 order by sort, text", [diary.id]) : [];
-    return { days, diary, lines, tolerance: GATE_TOLERANCE_H };
+    // Each worker's own answer from the site kiosk (badge + PIN): agreed, or queried with a note.
+    const acks = diary ? await rows<{ ref: string; response: "agree" | "query"; note: string | null; hours: string | null }>(db,
+      "select ref, response, note, hours::text from worker_acknowledgements where project_id = $1 and day = $2", [projectId, diary.day]) : [];
+    return { days, diary, lines, tolerance: GATE_TOLERANCE_H, acks: Object.fromEntries(acks.map((a) => [a.ref, a])) };
   });
 }

@@ -30,7 +30,7 @@ function totp(secret, at = Date.now()) { const m = Buffer.alloc(8); m.writeBigUI
   const flash = async (p) => ((await p.locator('[role=status]').first().textContent().catch(() => '')) || '').trim();
   async function codeSignIn(p, email) {
     await p.goto(B + '/login');
-    await p.locator('input[name=email]').fill(email);
+    await p.locator('input#email').fill(email);
     await p.locator('button:has-text("Email me a sign-in code")').click();
     await p.waitForURL(/step=code/);
     return (await p.locator('[data-dev-code]').textContent().catch(() => null))?.trim();

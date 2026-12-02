@@ -19,6 +19,7 @@ import { seedDiary } from "./seed-diary";
 import { seedEquipment } from "./seed-equipment";
 import { seedSignature } from "./seed-signature";
 import { seedExperience } from "./seed-experience";
+import { seedKiosk } from "./seed-kiosk";
 
 loadEnv();
 
@@ -539,6 +540,7 @@ export async function seed(client: Client): Promise<Record<string, string>> {
   await seedEquipment({ db, org });
   await seedSignature({ db, org });
   await seedExperience({ db, org });
+  await seedKiosk({ db, org });
 
   // Clear audit noise from seeding.
   await db.query("delete from audit_log");

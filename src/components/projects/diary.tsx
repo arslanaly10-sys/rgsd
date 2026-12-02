@@ -77,6 +77,11 @@ export async function ProjectDiaryTab({ s, projectId, back, day, l }: { s: Sessi
                             {x.gate_hours != null && <span className={`text-xs tabular-nums ${mismatch ? "font-bold text-tag-red" : "text-muted"}`} dir="ltr" title="Hours seen at the gate" data-gate={mismatch ? "mismatch" : "ok"}>gate {num(x.gate_hours)} h</span>}
                             {x.qty != null && <span className="tabular-nums" dir="ltr">{num(x.qty)} {x.uom}</span>}
                             {x.source && <span className="text-[10px] uppercase text-muted">{SRC[x.source] ?? x.source}</span>}
+                            {key === "manpower" && x.ref && v.acks[x.ref] && (
+                              <span className={`text-xs ${v.acks[x.ref].response === "agree" ? "text-tag-green" : "font-semibold text-tag-red"}`} data-worker-ack={v.acks[x.ref].response} title={v.acks[x.ref].note ?? undefined}>
+                                {v.acks[x.ref].response === "agree" ? tx(l, "worker agreed", "وافق العامل") : `${tx(l, "worker queried", "استفسار العامل")}: ${v.acks[x.ref].note ?? ""}`}
+                              </span>
+                            )}
                             {x.status === "approved" && <span className="text-xs text-tag-green">✓</span>}
                             {canReview && (
                               <label className="flex items-center gap-1 text-xs"><input type="checkbox" name={`flag_${x.id}`} value="1" data-dispute-flag={x.ref ?? x.text} /> {tx(l, "Dispute", "اعتراض")}</label>
